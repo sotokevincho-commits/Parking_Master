@@ -4,8 +4,12 @@ use App\Http\Controllers\ParkingController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\OperadorController;
+use App\Http\Controllers\ReporteController;
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+Route::get('/reportes/descargar', [ReporteController::class, 'descargarCsv'])->name('reportes.descargar');
+Route::get('/reportes/imprimir', [ReporteController::class, 'imprimir'])->name('reportes.imprimir');
     Route::resource('operadores', OperadorController::class)
         ->parameters(['operadores' => 'operador'])
         ->except(['show']);

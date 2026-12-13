@@ -1,34 +1,11 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Class Movimiento
- * 
- * @property int $idMovimiento
- * @property string|null $placaVehiculo
- * @property string|null $numeroEspacio
- * @property string|null $nombreParqueadero
- * @property string|null $tipoVehiculoTarifa
- * @property Carbon $horaIngreso
- * @property Carbon|null $horaSalida
- * @property float|null $tarifaCalculada
- * 
- * @property Vehiculo|null $vehiculo
- * @property Espacioparqueo|null $espacioparqueo
- * @property Tarifa|null $tarifa
- * @property Collection|Pago[] $pagos
- *
- * @package App\Models
- */
 class Movimiento extends Model
 {
 	protected $table = 'movimiento';
@@ -71,5 +48,10 @@ class Movimiento extends Model
 	public function pagos()
 	{
 		return $this->hasMany(Pago::class, 'idMovimiento');
+	}
+
+	public function pago()
+	{
+		return $this->hasOne(Pago::class, 'idMovimiento', 'idMovimiento');
 	}
 }

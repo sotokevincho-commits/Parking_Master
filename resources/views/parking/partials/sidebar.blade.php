@@ -28,6 +28,9 @@
         <a href="{{ route('operadores.index') }}" class="nav-item {{ request()->routeIs('operadores.*') ? 'active' : '' }}">
           <i class="fa-solid fa-users fa-fw"></i> Operadores
         </a>
+        <a href="{{ route('reportes.index') }}" class="nav-item {{ request()->routeIs('reportes.*') ? 'active' : '' }}">
+          <i class="fa-solid fa-chart-column fa-fw"></i> Reportes
+        </a>
         <a href="{{ route('parking.configuracion') }}" class="nav-item {{ request()->routeIs('parking.configuracion') ? 'active' : '' }}">
           <i class="fa-solid fa-gear fa-fw"></i> Configuración
         </a>
@@ -49,8 +52,8 @@
     <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
       @csrf
     </form>
-    <button type="button" id="btn-logout" class="nav-item" style="width: 100%; background: transparent; border: none; font: inherit; text-align: left; cursor: pointer;">
-      <i class="fa-solid fa-right-from-bracket fa-fw"></i> Cerrar sesión
+    <button type="button" id="btn-logout" class="btn-logout">
+      <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión
     </button>
   </div>
 </aside>
