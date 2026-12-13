@@ -40,7 +40,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/reservas', [ParkingController::class, 'storeReserva'])->name('parking.reservas.store');
     Route::patch('/reservas/{id}/estado', [ParkingController::class, 'updateReservaEstado'])->name('parking.reservas.estado');
 
-    Route::get('/historial', [ParkingController::class, 'historial'])->name('parking.historial');
+    Route::middleware(['auth'])->group(function () {
+    Route::get('/historial', [ReporteController::class, 'historial'])->name('parking.historial');
+});
 
     Route::get('/configuracion', [ParkingController::class, 'configuracion'])->name('parking.configuracion');
     Route::put('/configuracion/tarifas/{id}', [ParkingController::class, 'updateTarifa'])->name('parking.tarifas.update');

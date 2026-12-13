@@ -176,4 +176,26 @@ class ReporteController extends Controller
             ],
         ];
     }
+    public function historial(Request $request)
+    {
+        $query = Movimiento::with('pagos')
+            ->whereNotNull('horaSalida')
+            ->orderByDesc('horaSalida');
+
+        if ($request->filled('placa')) {
+            $query->where('placaVehiculo', 'like', '%' . strtoupper(trim($request->placa)) . '%');
+        }
+
+        if ($request->filled('desde')) {
+            $query->whereDate('horaSalida', '>=', $request->desde);
+        }
+
+        if ($request->filled('hasta')) {
+            $query->whereDate('horaSalida', '<=', $request->hasta);
+        }
+
+        $historial = $query->get();
+
+        return view('parking.historial', compact('historial'));
+    }
 }

@@ -1,5 +1,7 @@
 @extends('layouts.parking')
 
+@section('title', 'Historial de Movimientos | Parking Master')
+
 @section('content')
 <div class="app-layout">
   @include('parking.partials.sidebar')
@@ -7,103 +9,86 @@
   <main class="main-content">
     <header class="topbar">
       <div>
-        <h1>Historial</h1>
-        <p class="subtitle">Consulta el registro de entradas, salidas y reservas.</p>
+        <h1>Historial de Movimientos</h1>
+        <p class="subtitle">Registro permanente de ingresos, salidas y cobros en base de datos</p>
       </div>
-
-      <form method="GET" action="{{ route('parking.historial') }}" style="display:flex; gap:0.5rem; align-items:center;">
-        <input type="date" name="desde" value="{{ $desde }}">
-        <input type="date" name="hasta" value="{{ $hasta }}">
-        <button type="submit" class="btn-gold">Filtrar</button>
-      </form>
+      @if(Auth::user()->esAdmin())
+        <a href="{{ route('reportes.index') }}" class="btn btn-primary">Ir a Reportes</a>
+      @endif
     </header>
 
-    <section class="panel-card">
-      <div class="tabs-bar">
-        <button type="button" class="tab-btn active" onclick="cambiarTab('entradas', this)">Entradas</button>
-        <button type="button" class="tab-btn" onclick="cambiarTab('salidas', this)">Salidas</button>
-        <button type="button" class="tab-btn" onclick="cambiarTab('reservas', this)">Reservas</button>
+    <section class="kpi-grid" style="margin-bottom: 1.2rem;">
+      <div class="kpi-card">
+        <span class="kpi-label">Salidas Registradas</span>
+        <strong class="kpi-value">{{ $historial->count() }}</strong>
+      </div>
+      <div class="kpi-card revenue">
+        <span class="kpi-label">Total Cobrado en Consulta</span>
+        <strong class="kpi-value">${{ number_format($historial->sum('tarifaCalculada'), 0, ',', '.') }}</strong>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 1.2rem;">
+      <form method="GET" action="{{ route('parking.historial') }}" class="form-row" style="align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="placa">Buscar Placa</label>
+          <input type="text" id="placa" name="placa" value="{{ request('placa') }}" placeholder="Ej: ABC-123" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="desde">Desde</label>
+          <input type="date" id="desde" name="desde" value="{{ request('desde') }}" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="hasta">Hasta</label>
+          <input type="date" id="hasta" name="hasta" value="{{ request('hasta') }}" />
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+          <a href="{{ route('parking.historial') }}" class="btn btn-edit">Limpiar</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="card table-section">
+      <div class="card-header">
+        <h3>Vehículos Finalizados ({{ $historial->count() }})</h3>
       </div>
 
-      <!-- TAB ENTRADAS -->
-      <div id="tab-entradas" class="tab-panel">
-        <table class="parking-table">
+      <div class="table-responsive">
+        <table>
           <thead>
             <tr>
-              <th>Fecha y hora</th>
+              <th>Mov #</th>
               <th>Placa</th>
-              <th>Tipo de vehículo</th>
-              <th>Espacio</th>
-              <th>Usuario</th>
+              <th>Tipo</th>
+              <th>Celda</th>
+              <th>Ingreso</th>
+              <th>Salida</th>
+              <th>Método Pago</th>
+              <th>Total Cobrado</th>
             </tr>
           </thead>
           <tbody>
-            @forelse($entradas as $ent)
+            @forelse ($historial as $item)
+              @php
+                $pago = $item->pagos->first();
+              @endphp
               <tr>
-                <td>{{ \Carbon\Carbon::parse($ent->horaIngreso)->format('d/m/Y - H:i') }}</td>
-                <td><strong>{{ $ent->placaVehiculo }}</strong></td>
-                <td>{{ $ent->vehiculo->tarifa->tipoVehiculo ?? 'Vehículo' }}</td>
-                <td>{{ $ent->numeroEspacio ?? $ent->espacio_numero ?? '-' }}</td>
-                <td>{{ $ent->usuario->nombre ?? Auth::user()->name }}</td>
+                <td><strong>#{{ str_pad($item->idMovimiento, 5, '0', STR_PAD_LEFT) }}</strong></td>
+                <td><strong>{{ $item->placaVehiculo }}</strong></td>
+                <td>{{ $item->tipoVehiculoTarifa }}</td>
+                <td>{{ $item->numeroEspacio }}</td>
+                <td>{{ $item->horaIngreso?->format('d/m/Y h:i A') }}</td>
+                <td>{{ $item->horaSalida?->format('d/m/Y h:i A') }}</td>
+                <td>{{ $pago->metodoPago ?? 'Pendiente' }}</td>
+                <td><strong>${{ number_format($item->tarifaCalculada ?? 0, 0, ',', '.') }}</strong></td>
               </tr>
             @empty
-              <tr><td colspan="5" style="text-align:center; padding:1rem;">Sin entradas en este rango.</td></tr>
-            @endforelse
-          </tbody>
-        </table>
-      </div>
-
-      <!-- TAB SALIDAS -->
-      <div id="tab-salidas" class="tab-panel" style="display:none;">
-        <table class="parking-table">
-          <thead>
-            <tr>
-              <th>Fecha y hora salida</th>
-              <th>Placa</th>
-              <th>Tipo de vehículo</th>
-              <th>Espacio</th>
-              <th>Total cobrado</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse($salidas as $sal)
               <tr>
-                <td>{{ \Carbon\Carbon::parse($sal->horaSalida)->format('d/m/Y - H:i') }}</td>
-                <td><strong>{{ $sal->placaVehiculo }}</strong></td>
-                <td>{{ $sal->vehiculo->tarifa->tipoVehiculo ?? 'Vehículo' }}</td>
-                <td>{{ $sal->numeroEspacio ?? $sal->espacio_numero ?? '-' }}</td>
-                <td style="color:#34d399; font-weight:700;">${{ number_format($sal->pago->montoTotal ?? 0, 0, ',', '.') }}</td>
+                <td colspan="8" style="text-align:center; color:#94a3b8;">
+                  No hay movimientos finalizados en el historial.
+                </td>
               </tr>
-            @empty
-              <tr><td colspan="5" style="text-align:center; padding:1rem;">Sin salidas registradas en este rango.</td></tr>
-            @endforelse
-          </tbody>
-        </table>
-      </div>
-
-      <!-- TAB RESERVAS -->
-      <div id="tab-reservas" class="tab-panel" style="display:none;">
-        <table class="parking-table">
-          <thead>
-            <tr>
-              <th>Fecha y hora</th>
-              <th>Placa</th>
-              <th>Cliente</th>
-              <th>Espacio</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse($reservas as $r)
-              <tr>
-                <td>{{ isset($r->fechaReserva) ? \Carbon\Carbon::parse($r->fechaReserva)->format('d/m/Y - H:i') : '-' }}</td>
-                <td><strong>{{ $r->placaVehiculo ?? '-' }}</strong></td>
-                <td>{{ $r->nombreCliente ?? '-' }}</td>
-                <td>{{ $r->numeroEspacio ?? '-' }}</td>
-                <td>{{ $r->estado ?? '-' }}</td>
-              </tr>
-            @empty
-              <tr><td colspan="5" style="text-align:center; padding:1rem;">Sin reservas registradas.</td></tr>
             @endforelse
           </tbody>
         </table>
@@ -111,13 +96,4 @@
     </section>
   </main>
 </div>
-
-<script>
-function cambiarTab(nombre, btn) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + nombre).style.display = 'block';
-  btn.classList.add('active');
-}
-</script>
 @endsection
