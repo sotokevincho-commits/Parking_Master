@@ -49,8 +49,8 @@
     <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
       @csrf
     </form>
-    <button type="button" id="btn-logout" class="btn-logout">
-      <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión
+    <button type="button" id="btn-logout" class="nav-item" style="width: 100%; background: transparent; border: none; font: inherit; text-align: left; cursor: pointer;">
+      <i class="fa-solid fa-right-from-bracket fa-fw"></i> Cerrar sesión
     </button>
   </div>
 </aside>
